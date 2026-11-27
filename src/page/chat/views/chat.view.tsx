@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { useAuthContext } from "@/providers/auth-provider";
+import { useChatRefetchTriggers } from "@/page/chat/hooks/use-chat-refetch-triggers";
 import { useMessageListener } from "@/page/chat/hooks/use-message-listener";
 import { useMessages } from "@/page/chat/hooks/use-messages";
 import { useSendMessage } from "@/page/chat/hooks/use-send-message";
@@ -61,6 +62,7 @@ export const ChatView = ({ conversationId, orderId }: ChatViewProps) => {
   }, []);
 
   useMessageListener(conversationId, handleIncomingMessage);
+  useChatRefetchTriggers();
 
   const handleSend = useCallback(
     (text: string) => {

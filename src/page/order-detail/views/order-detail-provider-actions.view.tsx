@@ -174,6 +174,9 @@ export const ProviderActions = ({ order }: ProviderActionsProps) => {
     return (
       <View style={styles.actions}>
         <AppButton onPress={onBuildQuote}>{provider.buildQuote}</AppButton>
+        <AppButton variant="secondary" onPress={onChat}>
+          {provider.chat}
+        </AppButton>
       </View>
     );
   }

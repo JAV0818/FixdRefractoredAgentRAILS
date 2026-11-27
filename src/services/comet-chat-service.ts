@@ -179,4 +179,23 @@ export const cometChatService = {
     if (!APP_ID) return;
     CometChat.removeMessageListener(id);
   },
+
+  addConnectionListener(
+    id: string,
+    callbacks: { onConnected?: () => void; onDisconnected?: () => void },
+  ): void {
+    if (!APP_ID) return;
+    CometChat.addConnectionListener(
+      id,
+      new CometChat.ConnectionListener({
+        onConnected: callbacks.onConnected,
+        onDisconnected: callbacks.onDisconnected,
+      }),
+    );
+  },
+
+  removeConnectionListener(id: string): void {
+    if (!APP_ID) return;
+    CometChat.removeConnectionListener(id);
+  },
 };
