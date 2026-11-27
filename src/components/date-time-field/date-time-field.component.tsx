@@ -1,10 +1,9 @@
-// DateTimeField — a tappable field that opens a bottom-sheet picker and returns
-// the chosen date+time as a timestamp. Uses an explicit two-step spinner
-// (date → time) with Next/Done buttons so it behaves the same on iOS and
-// Android (the inline pickers' auto-dismiss/hand-off is unreliable). Local UI
-// state only; no data.
+// DateTimeField — tappable field that opens a bottom-sheet datetime spinner and
+// returns the chosen date+time as a timestamp. Single-step picker (mode="datetime")
+// so the user picks date and time on one screen. Ref-based onChange avoids
+// re-render loops on iOS where the spinner fires onChange on every scroll tick.
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Modal, Pressable, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Button, Text } from "react-native-paper";
 import { Ionicons } from "@expo/vector-icons";
@@ -31,26 +30,27 @@ export const DateTimeField = ({
   maximumDate,
 }: DateTimeFieldProps) => {
   const [open, setOpen] = useState(false);
-  const [phase, setPhase] = useState<"date" | "time">("date");
+  // `draft` is set once on open and passed as the picker's `value` prop.
+  // It never updates during scrolling — the ref handles that.
   const [draft, setDraft] = useState<Date>(new Date());
+  const selectionRef = useRef<Date>(new Date());
 
   const start = () => {
-    setDraft(value ? new Date(value) : (minimumDate ?? new Date()));
-    setPhase("date");
+    const initial = value ? new Date(value) : (minimumDate ?? new Date());
+    selectionRef.current = initial;
+    setDraft(initial);
     setOpen(true);
   };
 
-  // The spinner mutates the draft live; the date phase carries the date forward,
-  // so the time phase (mode="time") only changes the hours/minutes on it.
+  // Write to ref only — no setState, no re-render, spinner stays free.
   const onSpin = (_event: DateTimePickerEvent, selected?: Date) => {
-    if (selected) setDraft(selected);
+    if (selected) selectionRef.current = selected;
   };
 
   const cancel = () => setOpen(false);
-  const next = () => setPhase("time");
   const confirm = () => {
     setOpen(false);
-    onChange(draft.getTime());
+    onChange(selectionRef.current.getTime());
   };
 
   return (
@@ -66,15 +66,13 @@ export const DateTimeField = ({
       <Modal visible={open} transparent animationType="slide" onRequestClose={cancel}>
         <Pressable style={styles.backdrop} onPress={cancel}>
           <Pressable style={styles.sheet} onPress={() => {}}>
-            <Text style={styles.sheetTitle}>
-              {phase === "date" ? "Pick a date" : "Pick a time"}
-            </Text>
+            <Text style={styles.sheetTitle}>Pick date & time</Text>
             <DateTimePicker
               value={draft}
-              mode={phase}
+              mode="datetime"
               display="spinner"
-              minimumDate={phase === "date" ? minimumDate : undefined}
-              maximumDate={phase === "date" ? maximumDate : undefined}
+              minimumDate={minimumDate}
+              maximumDate={maximumDate}
               onChange={onSpin}
               themeVariant="light"
             />
@@ -82,15 +80,9 @@ export const DateTimeField = ({
               <Button onPress={cancel} textColor={colors.textSecondary}>
                 Cancel
               </Button>
-              {phase === "date" ? (
-                <Button mode="contained" onPress={next}>
-                  Next
-                </Button>
-              ) : (
-                <Button mode="contained" onPress={confirm}>
-                  Done
-                </Button>
-              )}
+              <Button mode="contained" onPress={confirm}>
+                Done
+              </Button>
             </View>
           </Pressable>
         </Pressable>
