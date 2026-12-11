@@ -2,29 +2,18 @@
 
 import { StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Stack } from "expo-router";
 
+import { BackHeader } from "@/components";
 import { colors } from "@/theme";
 
 import { CUSTOM_CHARGE_COPY } from "./custom-charge.constants";
 import { CustomChargeView } from "./views";
 
 export const CustomChargePage = () => (
-  <>
-    <Stack.Screen
-      options={{
-        headerShown: true,
-        title: CUSTOM_CHARGE_COPY.title,
-        headerBackButtonDisplayMode: "minimal",
-        headerTintColor: colors.textPrimary,
-        headerShadowVisible: false,
-        headerStyle: { backgroundColor: colors.background },
-      }}
-    />
-    <SafeAreaView style={styles.container} edges={["bottom"]}>
-      <CustomChargeView />
-    </SafeAreaView>
-  </>
+  <SafeAreaView style={styles.container} edges={["bottom"]}>
+    <BackHeader title={CUSTOM_CHARGE_COPY.title} />
+    <CustomChargeView />
+  </SafeAreaView>
 );
 
 const styles = StyleSheet.create({

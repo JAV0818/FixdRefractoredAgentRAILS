@@ -2,7 +2,7 @@
 
 import { StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 
 import { colors } from "@/theme";
 
@@ -13,12 +13,9 @@ export const ChatPage = () => {
   const { orderId } = useLocalSearchParams<{ orderId?: string }>();
 
   return (
-    <>
-      <Stack.Screen options={{ headerShown: false }} />
-      <SafeAreaView style={styles.container} edges={["bottom"]}>
-        <ChatView conversationId={conversationId} orderId={orderId} />
-      </SafeAreaView>
-    </>
+    <SafeAreaView style={styles.container} edges={["bottom"]}>
+      <ChatView conversationId={conversationId} orderId={orderId} />
+    </SafeAreaView>
   );
 };
 

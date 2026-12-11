@@ -3,11 +3,11 @@
 
 import { useCallback, useMemo } from "react";
 import { FlatList, StyleSheet, TouchableOpacity, View } from "react-native";
-import { Stack, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { Text } from "react-native-paper";
 import { Ionicons } from "@expo/vector-icons";
 
-import { GlassCard, KeyboardSafeView, MessageBubble, MessageInputBar } from "@/components";
+import { BackHeader, GlassCard, KeyboardSafeView, MessageBubble, MessageInputBar } from "@/components";
 import { TAB_BAR_CLEARANCE } from "@/constants/layout";
 import { useConversations } from "@/page/chat/hooks/use-conversations";
 import { useUserProfile } from "@/page/auth/hooks/use-user-profile";
@@ -100,16 +100,7 @@ export const ChatSuccessView = ({
 
   return (
     <>
-      <Stack.Screen
-        options={{
-          headerShown: true,
-          title: otherPartyName,
-          headerBackButtonDisplayMode: "minimal",
-          headerTintColor: colors.textPrimary,
-          headerShadowVisible: false,
-          headerStyle: { backgroundColor: colors.background },
-        }}
-      />
+      <BackHeader title={otherPartyName} />
       <KeyboardSafeView scrollable={false} style={styles.container}>
         {order ? (
           <TouchableOpacity activeOpacity={0.8} onPress={handleOrderPress}>

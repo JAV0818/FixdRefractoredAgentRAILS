@@ -2,29 +2,18 @@
 
 import { StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Stack } from "expo-router";
 
+import { BackHeader } from "@/components";
 import { colors } from "@/theme";
 
 import { INSPECTION_COPY } from "./inspection-checklist.constants";
 import { InspectionChecklistView } from "./views";
 
 export const InspectionChecklistPage = () => (
-  <>
-    <Stack.Screen
-      options={{
-        headerShown: true,
-        title: INSPECTION_COPY.title,
-        headerBackButtonDisplayMode: "minimal",
-        headerTintColor: colors.textPrimary,
-        headerShadowVisible: false,
-        headerStyle: { backgroundColor: colors.background },
-      }}
-    />
-    <SafeAreaView style={styles.container} edges={["bottom"]}>
-      <InspectionChecklistView />
-    </SafeAreaView>
-  </>
+  <SafeAreaView style={styles.container} edges={["bottom"]}>
+    <BackHeader title={INSPECTION_COPY.title} />
+    <InspectionChecklistView />
+  </SafeAreaView>
 );
 
 const styles = StyleSheet.create({
