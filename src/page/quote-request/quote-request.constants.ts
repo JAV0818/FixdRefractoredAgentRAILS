@@ -15,6 +15,13 @@ export const QUOTE_REQUEST_COPY = {
     addAnother: "Add a vehicle",
     capHint: "You've reached the 3-vehicle limit. Remove one in Profile to add another.",
   },
+  addressPicker: {
+    enterNew: "Enter a new address",
+    saveLabel: "Save this address for next time",
+    labelPromptTitle: "Name this address",
+    labelPromptMessage: "Give it a short label (e.g. Home, Work).",
+    labelPlaceholder: "Home",
+  },
   back: "Back",
   next: "Next",
   submit: "Submit request",

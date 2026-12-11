@@ -11,7 +11,8 @@ import { spacing } from "@/theme";
 import { TAB_BAR_CLEARANCE } from "@/constants/layout";
 import { useImagePicker } from "@/hooks/use-image-picker";
 import { useSignOut } from "@/page/auth/hooks/use-sign-out";
-import type { UserProfile, Vehicle } from "@/types/user.interface";
+import type { SavedAddress, UserProfile, Vehicle } from "@/types/user.interface";
+import { addressTitle } from "@/utils/address";
 import { vehicleTitle } from "@/utils/vehicle";
 
 import { PROFILE_COPY } from "../profile.constants";
@@ -28,6 +29,7 @@ import { MechanicAboutView } from "./mechanic-about.view";
 import { useUpdateAvatar } from "../hooks/use-update-avatar";
 import { useUpdateContact } from "../hooks/use-update-contact";
 import { useToggleAvailability } from "../hooks/use-toggle-availability";
+import { useRemoveAddress } from "../hooks/use-remove-address";
 import { useRemoveVehicle } from "../hooks/use-remove-vehicle";
 
 type ProfileSuccessViewProps = {
@@ -42,6 +44,7 @@ export const ProfileSuccessView = ({ profile }: ProfileSuccessViewProps) => {
   const updateAvatar = useUpdateAvatar();
   const updateContact = useUpdateContact();
   const toggleAvailability = useToggleAvailability();
+  const removeAddress = useRemoveAddress();
   const removeVehicle = useRemoveVehicle();
   const signOut = useSignOut();
 
@@ -105,6 +108,24 @@ export const ProfileSuccessView = ({ profile }: ProfileSuccessViewProps) => {
       );
     },
     [removeVehicle],
+  );
+
+  const onRemoveAddress = useCallback(
+    (address: SavedAddress) => {
+      Alert.alert(
+        PROFILE_COPY.removeAddressTitle,
+        PROFILE_COPY.removeAddressMessage(addressTitle(address)),
+        [
+          { text: PROFILE_COPY.cancel, style: "cancel" },
+          {
+            text: PROFILE_COPY.removeAddressConfirm,
+            style: "destructive",
+            onPress: () => removeAddress.mutate(address.id),
+          },
+        ],
+      );
+    },
+    [removeAddress],
   );
 
   const onSignOut = useCallback(() => signOut.mutate(), [signOut]);
@@ -178,12 +199,15 @@ export const ProfileSuccessView = ({ profile }: ProfileSuccessViewProps) => {
       {profile.role === "customer" ? (
         <CustomerSections
           vehicles={profile.vehicles ?? []}
+          addresses={profile.savedAddresses ?? []}
           averageRating={profile.averageRating}
           totalRatingsCount={profile.totalRatingsCount}
           completedOrdersCount={profile.completedOrdersCount}
           removingVehicleId={removeVehicle.isPending ? (removeVehicle.variables ?? null) : null}
+          removingAddressId={removeAddress.isPending ? (removeAddress.variables ?? null) : null}
           onAddVehicle={onAddVehicle}
           onRemoveVehicle={onRemoveVehicle}
+          onRemoveAddress={onRemoveAddress}
         />
       ) : null}
 

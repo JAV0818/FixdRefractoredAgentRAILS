@@ -7,7 +7,8 @@ import { IconButton, Text } from "react-native-paper";
 
 import { AppButton, GlassCard, StatPill } from "@/components";
 import { colors, fontSize, fontWeight, spacing } from "@/theme";
-import { MAX_VEHICLES, type Vehicle } from "@/types/user.interface";
+import { MAX_VEHICLES, type SavedAddress, type Vehicle } from "@/types/user.interface";
+import { addressDetail, addressTitle } from "@/utils/address";
 import { vehicleDetail, vehicleTitle } from "@/utils/vehicle";
 
 import { PROFILE_COPY } from "../profile.constants";
@@ -15,22 +16,28 @@ import { formatRating } from "../utils/profile-format";
 
 type CustomerSectionsProps = {
   vehicles: Vehicle[];
+  addresses: SavedAddress[];
   averageRating: number | null;
   totalRatingsCount: number;
   completedOrdersCount: number;
   removingVehicleId: string | null;
+  removingAddressId: string | null;
   onAddVehicle: () => void;
   onRemoveVehicle: (vehicle: Vehicle) => void;
+  onRemoveAddress: (address: SavedAddress) => void;
 };
 
 export const CustomerSections = memo(function CustomerSections({
   vehicles,
+  addresses,
   averageRating,
   totalRatingsCount,
   completedOrdersCount,
   removingVehicleId,
+  removingAddressId,
   onAddVehicle,
   onRemoveVehicle,
+  onRemoveAddress,
 }: CustomerSectionsProps) {
   return (
     <>
@@ -64,6 +71,35 @@ export const CustomerSections = memo(function CustomerSections({
             {PROFILE_COPY.addVehicle}
           </AppButton>
         ) : null}
+      </GlassCard>
+
+      <GlassCard style={styles.card}>
+        <Text style={styles.title}>{PROFILE_COPY.addressesTitle}</Text>
+        {addresses.length === 0 ? (
+          <Text style={styles.muted}>{PROFILE_COPY.noAddresses}</Text>
+        ) : (
+          addresses.map((a) => {
+            const detail = addressDetail(a);
+            return (
+              <View key={a.id} style={styles.vehicleRow}>
+                <View style={styles.vehicle}>
+                  <Text style={styles.vehicleName}>{addressTitle(a)}</Text>
+                  {detail !== a.address || a.label ? (
+                    <Text style={styles.muted}>{detail}</Text>
+                  ) : null}
+                </View>
+                <IconButton
+                  icon="trash-can-outline"
+                  iconColor={colors.danger}
+                  size={20}
+                  disabled={removingAddressId !== null}
+                  loading={removingAddressId === a.id}
+                  onPress={() => onRemoveAddress(a)}
+                />
+              </View>
+            );
+          })
+        )}
       </GlassCard>
 
       <GlassCard style={styles.card}>

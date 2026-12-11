@@ -157,7 +157,7 @@ export const orderService = {
       description: input.description,
       categories: input.categories,
       vehicleInfo: input.vehicleInfo,
-      locationDetails: { address: "", city: null, state: null, zip: null },
+      locationDetails: { address: "", city: "", state: "", zip: "" },
 
       estimatedTotal: input.totalPrice,
       items: input.items,

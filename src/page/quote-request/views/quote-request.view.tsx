@@ -4,7 +4,7 @@
 // creates the order then attaches any photos before redirecting to Requests.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { Alert, ScrollView, StyleSheet, View } from "react-native";
 import { HelperText, Text } from "react-native-paper";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -17,11 +17,14 @@ import { formatDateTime } from "@/utils/format";
 import { MAX_BOOKING_ADVANCE_MS } from "@/services/order-service";
 import { useImagePicker } from "@/hooks/use-image-picker";
 import { useCustomerVehicles } from "@/hooks/use-customer-vehicles";
+import { useCustomerAddresses } from "@/hooks/use-customer-addresses";
 import { vehicleSummary } from "@/utils/vehicle";
-import type { Vehicle } from "@/types/user.interface";
+import type { SavedAddress, Vehicle } from "@/types/user.interface";
+import { MAX_ADDRESSES } from "@/types/user.interface";
 
-import { CategoryChips, FormTextField, StepIndicator, VehiclePicker } from "../components";
+import { AddressPicker, CategoryChips, FormTextField, StepIndicator, VehiclePicker } from "../components";
 import { useCreateOrder } from "../hooks/use-create-order";
+import { useAddAddress } from "../hooks/use-add-address";
 import { useUploadImages } from "../hooks/use-upload-images";
 import { MAX_QUOTE_IMAGES, QUOTE_REQUEST_COPY } from "../quote-request.constants";
 import {
@@ -100,6 +103,32 @@ export const QuoteRequestView = () => {
     if (added || onlyOne) selectVehicle(vehicles[vehicles.length - 1]);
   }, [vehicles, vehiclesLoading, selectVehicle]);
 
+  // ---- Saved addresses ----
+  const { addresses } = useCustomerAddresses();
+  const addAddress = useAddAddress();
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+  const [wantsSaveAddress, setWantsSaveAddress] = useState(false);
+
+  const selectAddress = useCallback(
+    (a: SavedAddress) => {
+      setSelectedAddressId(a.id);
+      setValue("address", a.address, { shouldValidate: true });
+      setValue("city", a.city ?? "", { shouldValidate: true });
+      setValue("state", a.state ?? "", { shouldValidate: true });
+      setValue("zip", a.zip ?? "", { shouldValidate: true });
+      setWantsSaveAddress(false);
+    },
+    [setValue],
+  );
+
+  const clearAddressSelection = useCallback(() => {
+    setSelectedAddressId(null);
+    setValue("address", "", { shouldValidate: false });
+    setValue("city", "", { shouldValidate: false });
+    setValue("state", "", { shouldValidate: false });
+    setValue("zip", "", { shouldValidate: false });
+  }, [setValue]);
+
   const toggleCategory = useCallback(
     (label: string) => {
       const current = getValues("categories");
@@ -126,6 +155,35 @@ export const QuoteRequestView = () => {
   const onValid = useCallback(
     async (values: QuoteRequestForm) => {
       try {
+        // Save address if the user checked "save for next time"
+        if (wantsSaveAddress && !selectedAddressId) {
+          const { addressPicker } = QUOTE_REQUEST_COPY;
+          await new Promise<void>((resolve) => {
+            Alert.prompt(
+              addressPicker.labelPromptTitle,
+              addressPicker.labelPromptMessage,
+              [
+                { text: "Skip", style: "cancel", onPress: () => resolve() },
+                {
+                  text: "Save",
+                  onPress: (label?: string) => {
+                    addAddress.mutate({
+                      label: (label ?? "").trim() || values.address,
+                      address: values.address,
+                      city: values.city || undefined,
+                      state: values.state || undefined,
+                      zip: values.zip || undefined,
+                    });
+                    resolve();
+                  },
+                },
+              ],
+              "plain-text",
+              addressPicker.labelPlaceholder,
+            );
+          });
+        }
+
         const orderId = createdOrderId.current ?? (await createOrder.mutateAsync(values));
         createdOrderId.current = orderId;
         if (images.length > 0) {
@@ -141,7 +199,7 @@ export const QuoteRequestView = () => {
         // Surfaced via submitFailed below; nothing else to do here.
       }
     },
-    [createOrder, uploadImages, images, router],
+    [createOrder, uploadImages, images, router, wantsSaveAddress, selectedAddressId, addAddress],
   );
 
   const goNext = useCallback(async () => {
@@ -200,30 +258,43 @@ export const QuoteRequestView = () => {
 
         {step === 2 && (
           <>
-            <FormTextField
-              control={control}
-              name="address"
-              label="Street address"
-              autoCapitalize="words"
+            <AddressPicker
+              addresses={addresses}
+              selected={selectedAddressId}
+              onSelect={selectAddress}
+              onClearSelection={clearAddressSelection}
+              saveChecked={wantsSaveAddress}
+              onToggleSave={() => setWantsSaveAddress((p) => !p)}
+              showSaveOption={addresses.length < MAX_ADDRESSES}
             />
-            <FormTextField
-              control={control}
-              name="city"
-              label="City (optional)"
-              autoCapitalize="words"
-            />
-            <FormTextField
-              control={control}
-              name="state"
-              label="State (optional)"
-              autoCapitalize="characters"
-            />
-            <FormTextField
-              control={control}
-              name="zip"
-              label="ZIP (optional)"
-              keyboardType="numeric"
-            />
+            {!selectedAddressId ? (
+              <>
+                <FormTextField
+                  control={control}
+                  name="address"
+                  label="Street address"
+                  autoCapitalize="words"
+                />
+                <FormTextField
+                  control={control}
+                  name="city"
+                  label="City"
+                  autoCapitalize="words"
+                />
+                <FormTextField
+                  control={control}
+                  name="state"
+                  label="State"
+                  autoCapitalize="characters"
+                />
+                <FormTextField
+                  control={control}
+                  name="zip"
+                  label="ZIP code"
+                  keyboardType="numeric"
+                />
+              </>
+            ) : null}
             <DateTimeField
               label="Preferred date & time"
               value={watch("scheduledAt") ?? null}

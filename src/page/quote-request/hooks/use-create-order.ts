@@ -34,9 +34,9 @@ export const useCreateOrder = () => {
           scheduledAt: form.scheduledAt,
           locationDetails: {
             address: form.address,
-            city: form.city || null,
-            state: form.state || null,
-            zip: form.zip || null,
+            city: form.city,
+            state: form.state,
+            zip: form.zip,
           },
           mediaUrls: [],
         });

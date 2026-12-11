@@ -17,9 +17,9 @@ export const quoteRequestSchema = z.object({
     .trim()
     .min(2, "Tell us which vehicle this is for (e.g. 2019 Toyota Camry)."),
   address: z.string().trim().min(3, "Enter the service address."),
-  city: z.string().trim().optional(),
-  state: z.string().trim().optional(),
-  zip: z.string().trim().optional(),
+  city: z.string().trim().min(1, "Enter the city."),
+  state: z.string().trim().min(1, "Enter the state."),
+  zip: z.string().trim().min(5, "Enter a valid ZIP code."),
   scheduledAt: z
     .number({
       required_error: "Pick a preferred date and time.",

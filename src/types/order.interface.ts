@@ -62,9 +62,9 @@ export type OrderItem = {
 
 export type LocationDetails = {
   address: string;
-  city: string | null;
-  state: string | null;
-  zip: string | null;
+  city: string;
+  state: string;
+  zip: string;
 };
 
 export type RepairOrder = {

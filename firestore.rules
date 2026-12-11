@@ -50,6 +50,11 @@ service cloud.firestore {
       return request.resource.data.get('vehicles', []).size() <= 3;
     }
 
+    // A customer may save at most 5 addresses (mirrors MAX_ADDRESSES in the app).
+    function addressCapOk() {
+      return request.resource.data.get('savedAddresses', []).size() <= 5;
+    }
+
     // Deactivation and the rating / earnings counters are not self-editable.
     function protectedFieldsUnchanged() {
       return unchanged('isActive', true)
@@ -74,7 +79,7 @@ service cloud.firestore {
         && !('providerProfile' in request.resource.data);
       allow update: if isAuthenticated() && (
         isOwner() ||
-        (currentUserId() == userId && roleEditAllowed() && protectedFieldsUnchanged() && vehicleCapOk())
+        (currentUserId() == userId && roleEditAllowed() && protectedFieldsUnchanged() && vehicleCapOk() && addressCapOk())
       );
       allow delete: if false;
     }

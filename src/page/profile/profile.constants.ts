@@ -27,6 +27,11 @@ export const PROFILE_COPY = {
   removeVehicleTitle: "Remove vehicle?",
   removeVehicleMessage: (name: string) => `${name} will be removed from your saved vehicles.`,
   removeVehicleConfirm: "Remove",
+  addressesTitle: "Saved addresses",
+  noAddresses: "No addresses saved yet.",
+  removeAddressTitle: "Remove address?",
+  removeAddressMessage: (name: string) => `"${name}" will be removed from your saved addresses.`,
+  removeAddressConfirm: "Remove",
   customerStatsTitle: "Your activity",
   completedOrders: "Completed orders",
 

@@ -18,9 +18,12 @@ import {
 } from "firebase/firestore";
 import { db } from "./firebase";
 import {
+  MAX_ADDRESSES,
   MAX_VEHICLES,
   type MechanicProfile,
   type ProviderDetails,
+  type SavedAddress,
+  type SavedAddressInput,
   type UserProfile,
   type UserRole,
   type Vehicle,
@@ -50,6 +53,12 @@ const normalizeProviderProfile = (raw: unknown): ProviderDetails | undefined => 
 const normalizeVehicles = (raw: unknown): Vehicle[] => {
   if (!Array.isArray(raw)) return [];
   return raw.map((v, i) => ({ ...(v as Vehicle), id: (v as Partial<Vehicle>).id ?? `legacy-${i}` }));
+};
+
+// Addresses saved before ids existed have none — same backfill as vehicles.
+const normalizeAddresses = (raw: unknown): SavedAddress[] => {
+  if (!Array.isArray(raw)) return [];
+  return raw.map((a, i) => ({ ...(a as SavedAddress), id: (a as Partial<SavedAddress>).id ?? `legacy-${i}` }));
 };
 
 const mapToMechanicProfile = (id: string, data: Record<string, unknown>): MechanicProfile => {
@@ -95,6 +104,7 @@ export const userService = {
       // A provider doc with a partial providerProfile would otherwise crash the
       // profile screen (e.g. specialties missing → .map on undefined).
       providerProfile: normalizeProviderProfile(data.providerProfile),
+      savedAddresses: data.savedAddresses === undefined ? undefined : normalizeAddresses(data.savedAddresses),
       vehicles: data.vehicles === undefined ? undefined : normalizeVehicles(data.vehicles),
     };
   },
@@ -134,6 +144,32 @@ export const userService = {
       const vehicles = normalizeVehicles(snap.data()?.vehicles).filter((v) => v.id !== vehicleId);
       tx.update(ref, { vehicles, updatedAt: Date.now() });
       return vehicles;
+    });
+  },
+
+  // Appends a saved address (id generated here). Transactional so the
+  // MAX_ADDRESSES cap holds even with concurrent writes.
+  async addAddress(userId: string, input: SavedAddressInput): Promise<SavedAddress[]> {
+    const ref = doc(db, "users", userId);
+    const saved: SavedAddress = { ...input, id: doc(collection(db, "users")).id };
+    return runTransaction(db, async (tx) => {
+      const snap = await tx.get(ref);
+      const addresses = normalizeAddresses(snap.data()?.savedAddresses);
+      if (addresses.length >= MAX_ADDRESSES) throw new Error("Address limit reached");
+      const next = [...addresses, saved];
+      tx.update(ref, { savedAddresses: next, updatedAt: Date.now() });
+      return next;
+    });
+  },
+
+  // Removes a saved address by id.
+  async removeAddress(userId: string, addressId: string): Promise<SavedAddress[]> {
+    const ref = doc(db, "users", userId);
+    return runTransaction(db, async (tx) => {
+      const snap = await tx.get(ref);
+      const addresses = normalizeAddresses(snap.data()?.savedAddresses).filter((a) => a.id !== addressId);
+      tx.update(ref, { savedAddresses: addresses, updatedAt: Date.now() });
+      return addresses;
     });
   },
 
