@@ -10,7 +10,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
-import { AppButton, DateTimeField, ImagePickerGrid, KeyboardSafeView } from "@/components";
+import { AppButton, BackHeader, DateTimeField, ImagePickerGrid, KeyboardSafeView } from "@/components";
 import { colors, fontSize, fontWeight, radii, spacing } from "@/theme";
 import { SERVICE_CATEGORIES } from "@/constants/service-categories";
 import { formatDateTime } from "@/utils/format";
@@ -218,6 +218,8 @@ export const QuoteRequestView = () => {
   const heading = QUOTE_REQUEST_COPY.steps[step];
 
   return (
+    <>
+    <BackHeader onBack={goBack} />
     <KeyboardSafeView contentContainerStyle={styles.content}>
       <StepIndicator current={step} total={QUOTE_REQUEST_COPY.steps.length} />
 
@@ -353,6 +355,7 @@ export const QuoteRequestView = () => {
         </AppButton>
       </View>
     </KeyboardSafeView>
+    </>
   );
 };
 

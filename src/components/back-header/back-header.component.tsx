@@ -13,16 +13,17 @@ import { colors, fontSize, fontWeight, spacing } from "@/theme";
 
 type BackHeaderProps = {
   title?: string;
+  onBack?: () => void;
 };
 
-export const BackHeader = memo(function BackHeader({ title }: BackHeaderProps) {
+export const BackHeader = memo(function BackHeader({ title, onBack }: BackHeaderProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <TouchableOpacity
-        onPress={() => router.back()}
+        onPress={onBack ?? (() => router.back())}
         style={styles.backButton}
         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
       >
